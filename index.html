@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AC Foods AI Use Cases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a packhouse lot ticket — condensed headings, mono data, crop colour tags as the one signature detail */
+:root{
+  --bg:#edf0f3; --surface:#ffffff; --surface2:#f6f8fa; --ink:#14202b; --muted:#5a6774; --line:#d4dbe2;
+  --accent:#1d5fd1; --accent-ink:#ffffff; --accent-soft:#e3ecfb;
+  --good:#1d7f47; --good-soft:#e1f3e8; --warn:#a96a00; --warn-soft:#fbf0d9; --bad:#b8332a; --bad-soft:#fbe3e0;
+  --paper:#fbfbf8; --paper-ink:#262a2e;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:10px; --shadow:0 1px 2px rgba(20,32,43,.06),0 6px 20px rgba(20,32,43,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d141b; --surface:#151f29; --surface2:#1a2632; --ink:#e4eaf0; --muted:#93a1ae; --line:#283643;
+    --accent:#5c97ff; --accent-ink:#0b1320; --accent-soft:#1b2d4a;
+    --good:#4cc283; --good-soft:#15301f; --warn:#e6ac3c; --warn-soft:#352812; --bad:#ff7b6e; --bad-soft:#3a1a17;
+    --paper:#e9e8e2; --paper-ink:#23272b; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d141b; --surface:#151f29; --surface2:#1a2632; --ink:#e4eaf0; --muted:#93a1ae; --line:#283643;
+  --accent:#5c97ff; --accent-ink:#0b1320; --accent-soft:#1b2d4a;
+  --good:#4cc283; --good-soft:#15301f; --warn:#e6ac3c; --warn-soft:#352812; --bad:#ff7b6e; --bad-soft:#3a1a17;
+  --paper:#e9e8e2; --paper-ink:#23272b; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--display);font-weight:700;letter-spacing:.01em;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* top bar */
+.topbar{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar .wrap{display:flex;align-items:center;gap:14px;min-height:56px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.02em;text-decoration:none;color:var(--ink)}
+.brand .x{color:var(--muted);font-weight:500}
+.bands{display:inline-flex;gap:2px}
+.bands i{display:block;width:5px;height:20px;border-radius:1px}
+.nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav a{font-size:13px;font-weight:500;text-decoration:none;color:var(--muted);padding:6px 10px;border-radius:6px}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+
+.logo-plate{display:inline-flex;align-items:center;gap:12px;background:#fff;border-radius:8px;padding:6px 12px}
+.logo-plate img{display:block;height:34px;width:auto}
+.logo-plate .lg-m{height:32px}
+.brand .x{color:#8a949e;font-family:var(--body);font-size:16px}
+.hero-logos{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 20px;width:fit-content;margin-bottom:18px}
+.hero-logos img{display:block;height:52px;width:auto}
+.hero-logos .lbl{font-family:var(--mono);font-size:11px;color:#5a6774;text-transform:uppercase;letter-spacing:.08em}
+@media (max-width:560px){.logo-plate img{height:26px}.logo-plate .lg-m{height:24px}.hero-logos img{height:38px}}
+/* hero */
+.hero{padding:40px 0 28px}
+.eyebrow{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.hero h1{font-size:clamp(34px,5vw,54px);margin:10px 0 14px;max-width:18ch}
+.hero .lede{font-size:17px;max-width:68ch;color:var(--muted)}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink)}
+.chip b{font-weight:600}
+
+/* context strip */
+.context{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:6px 0 34px}
+.context div{background:var(--surface);padding:14px 16px}
+.context h4{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.context p{font-size:13.5px}
+
+/* totals */
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.tile .k{font-size:12.5px;color:var(--muted)}
+.tile .v{font-family:var(--display);font-size:34px;font-weight:700;margin-top:2px}
+.tile .s{font-size:12.5px;color:var(--muted)}
+
+/* use case cards */
+.section-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:8px 0 14px;flex-wrap:wrap}
+.section-h h2{font-size:28px}
+.section-h p{color:var(--muted);font-size:13.5px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.card-top{padding:18px 18px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.card-top .idx{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.card-top h3{font-size:26px}
+.card-top .who{font-size:13px;color:var(--muted)}
+.card-body{padding:14px 18px;display:flex;flex-direction:column;gap:14px;flex:1}
+.blk h5{margin:0 0 4px;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+.blk.pain h5{color:var(--bad)}
+.blk.sol h5{color:var(--good)}
+.blk p{font-size:14px}
+.roi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.roi-grid>div{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.roi-grid .k{font-size:11.5px;color:var(--muted)}
+.roi-grid .v{font-family:var(--display);font-size:22px;font-weight:700}
+.roi-grid .s{font-size:11.5px;color:var(--muted)}
+.card-foot{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ttb{font-size:13px}
+.ttb b{font-family:var(--display);font-size:20px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.good{background:var(--good);border-color:var(--good);color:#fff}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.note{font-size:12.5px;color:var(--muted);margin:22px 0 40px;max-width:90ch}
+
+/* prototype pages */
+.page-h{padding:26px 0 14px;display:flex;flex-direction:column;gap:8px}
+.back{font-size:13px;text-decoration:none;color:var(--muted)}
+.page-h h1{font-size:clamp(30px,4vw,42px)}
+.page-h .lede{color:var(--muted);max-width:75ch}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:8px 0 18px;overflow-x:auto}
+.tab{border:0;background:none;padding:10px 14px;font-weight:600;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.panel[hidden]{display:none}
+
+/* app frame */
+.app{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:28px}
+.app-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface2);flex-wrap:wrap}
+.app-bar .t{font-family:var(--display);font-size:18px;font-weight:700}
+.app-bar .sub{font-size:12px;color:var(--muted)}
+.app-bar .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.info{background:var(--accent-soft);color:var(--accent)}
+.pill.mute{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+
+.grid3{display:grid;grid-template-columns:240px minmax(0,1fr) minmax(0,1.15fr);min-height:560px}
+.grid3>*{min-width:0}
+.grid3.rfq{grid-template-columns:210px minmax(0,.8fr) minmax(0,1.7fr)}
+.tbl td.src{min-width:150px}
+.col{border-right:1px solid var(--line)}
+.col:last-child{border-right:0}
+.col-h{padding:10px 14px;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.list-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 14px;color:var(--ink)}
+.list-item[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.list-item .f{font-weight:600;font-size:13.5px}
+.list-item .s{font-size:13px}
+.list-item .p{font-size:12px;color:var(--muted);margin-top:2px}
+.list-item .row{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.pad{padding:16px}
+.email-h{display:flex;flex-direction:column;gap:3px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.email-h .subj{font-weight:600;font-size:16px}
+.email-h .from{font-size:13px;color:var(--muted)}
+.email-body{font-size:14px;white-space:pre-line}
+.attach{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:14px;font-size:13px;background:var(--surface2)}
+.attach .ic{width:26px;height:32px;background:var(--bad);border-radius:3px;color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center}
+
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.steps li{display:flex;gap:10px;padding:8px 0;font-size:13.5px;align-items:flex-start}
+.steps .st{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;border:1.5px solid var(--line);color:var(--muted);margin-top:1px}
+.steps li.done .st{background:var(--good);border-color:var(--good);color:#fff}
+.steps li.run .st{border-color:var(--accent);border-top-color:transparent;animation:spin .8s linear infinite}
+.steps li.wait{color:var(--muted)}
+.steps .d{font-size:12.5px;color:var(--muted)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+table{border-collapse:collapse;width:100%}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.tbl{font-size:13px}
+.tbl th{font-family:var(--mono);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:8px 10px;background:var(--surface2);border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl tfoot td{font-weight:700;background:var(--surface2)}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:var(--accent-soft)}
+.grade{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:12px;white-space:nowrap}
+.grade .b{display:inline-flex;gap:1px}
+.grade .b i{display:block;width:4px;height:13px;border-radius:1px}
+
+.callout{border:1px solid var(--line);border-left:3px solid var(--warn);background:var(--warn-soft);border-radius:8px;padding:10px 12px;font-size:13px;margin:12px 0}
+.callout.ok{border-left-color:var(--good);background:var(--good-soft)}
+.callout.err{border-left-color:var(--bad);background:var(--bad-soft)}
+.callout b{font-weight:600}
+
+.slider-row{display:flex;align-items:center;gap:10px;font-size:13px;flex-wrap:wrap;margin:10px 0}
+.slider-row input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.quote-tot{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.quote-tot div{font-size:12px;color:var(--muted)}
+.quote-tot b{display:block;font-family:var(--display);font-size:24px;color:var(--ink)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.empty{color:var(--muted);font-size:13.5px;padding:30px 10px;text-align:center}
+.draft{white-space:pre-line;font-size:13px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px}
+
+/* MTR document */
+.mtr-doc{background:var(--paper);color:var(--paper-ink);border:1px solid #c9c7bd;border-radius:4px;padding:16px;font-family:var(--mono);font-size:11.5px;line-height:1.45;box-shadow:0 2px 10px rgba(0,0,0,.12);position:relative;transform:rotate(-.25deg);padding-bottom:84px}
+.mtr-doc .hd{display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid var(--paper-ink);padding-bottom:6px;margin-bottom:8px;flex-wrap:wrap}
+.mtr-doc .hd b{font-size:13px}
+.mtr-doc table{font-size:11px}
+.mtr-doc td,.mtr-doc th{border:1px solid #9c9a90;padding:3px 5px;text-align:center}
+.mtr-doc th{font-weight:600;background:rgba(0,0,0,.04)}
+.mtr-doc .kv{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;margin-bottom:8px}
+.mtr-doc .stamp{position:absolute;right:14px;bottom:12px;border:2px solid #9c2b22;color:#9c2b22;border-radius:50%;width:64px;height:64px;display:grid;place-items:center;font-size:9px;text-align:center;transform:rotate(-14deg);opacity:.75}
+.mtr-doc [data-f]{border-radius:2px;transition:background .2s, box-shadow .2s}
+.mtr-doc [data-f].hl{background:rgba(29,95,209,.22);box-shadow:0 0 0 2px rgba(29,95,209,.55)}
+.mtr-doc [data-f].hlbad{background:rgba(184,51,42,.2);box-shadow:0 0 0 2px rgba(184,51,42,.6)}
+.scan{position:absolute;left:0;right:0;height:40px;background:linear-gradient(to bottom,rgba(29,95,209,0),rgba(29,95,209,.25),rgba(29,95,209,0));top:0;animation:scan 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes scan{0%{top:0}100%{top:calc(100% - 40px)}}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);max-width:100%}
+
+/* chat */
+.chat-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);min-height:580px}
+.chat{display:flex;flex-direction:column;border-right:1px solid var(--line);min-width:0}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;max-height:520px}
+.msg{max-width:92%;padding:9px 12px;border-radius:12px;font-size:13.5px}
+.msg.u{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--surface2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.a .src{font-size:11.5px;color:var(--muted);margin-top:4px;font-family:var(--mono)}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--line)}
+.sugg button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:12.5px;text-align:left}
+.sugg button:hover{border-color:var(--accent);color:var(--accent)}
+.composer{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.composer input{flex:1;min-width:0;font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.result{min-width:0}
+.result .pad h4{font-size:20px;margin-bottom:4px}
+.result .pad .sub{font-size:13px;color:var(--muted);margin-bottom:12px}
+.bar-h{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.bar-h .r{display:grid;grid-template-columns:120px 1fr 70px;gap:8px;align-items:center;font-size:12.5px}
+.bar-h .track{height:10px;background:var(--surface2);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.bar-h .fill{height:100%;background:var(--accent)}
+.bar-h .fill.warn{background:var(--warn)}
+.bar-h .fill.bad{background:var(--bad)}
+.typing{display:inline-flex;gap:3px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+
+/* build plan */
+.arch{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:6px 0 22px}
+.arch .n{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;flex:1;min-width:150px}
+.arch .n b{display:block;font-family:var(--display);font-size:17px}
+.arch .n.ai{border-color:var(--accent);background:var(--accent-soft)}
+.arch .arr{display:grid;place-items:center;color:var(--muted);font-size:18px}
+.plan{display:flex;flex-direction:column;gap:12px}
+.pstep{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;grid-template-columns:52px 1fr;gap:14px}
+.pstep .no{font-family:var(--display);font-size:30px;font-weight:700;color:var(--accent);line-height:1}
+.pstep h4{font-size:20px}
+.pstep .wk{font-family:var(--mono);font-size:12px;color:var(--muted);margin:2px 0 8px}
+.pstep ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.pstep li{margin:2px 0}
+.pstep .out{font-size:13px;margin-top:8px;color:var(--muted)}
+.pstep .out b{color:var(--ink);font-weight:600}
+.gantt{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:18px;overflow-x:auto}
+.gantt .gr{display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:center;font-size:12.5px;padding:3px 0;min-width:520px}
+.gantt .gt{position:relative;height:14px;background:var(--surface2);border-radius:3px}
+.gantt .gb{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:3px}
+.gantt .scale{display:grid;grid-template-columns:180px 1fr;gap:10px;font-family:var(--mono);font-size:11px;color:var(--muted);min-width:520px}
+.gantt .scale div:last-child{display:flex;justify-content:space-between}
+pre{background:#0f1720;color:#d7e2ec;border-radius:8px;padding:14px;font-family:var(--mono);font-size:12px;line-height:1.5;overflow-x:auto;margin:8px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.box h4{font-size:20px;margin-bottom:8px}
+.box ul{margin:0;padding-left:18px;font-size:14px}
+.box li{margin:3px 0}
+
+/* ROI */
+.roi-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:30px}
+.roi-in .f{display:grid;grid-template-columns:1fr 110px;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.roi-in label{font-size:13.5px}
+.roi-in .val{font-family:var(--mono);font-size:13px;text-align:right}
+.roi-in input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.roi-out .big{font-family:var(--display);font-size:44px;font-weight:700;line-height:1}
+.roi-out .rows{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.roi-out .rows div{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.roi-out .formula{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:14px}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:10px;font-size:13.5px;box-shadow:var(--shadow);opacity:0;transition:.25s;z-index:50;max-width:min(560px,calc(100% - 32px))}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.sample{font-family:var(--mono);font-size:11px;color:var(--warn);border:1px dashed var(--warn);border-radius:4px;padding:1px 6px}
+
+footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:12.5px;color:var(--muted)}
+
+@media (max-width:980px){
+  .cards{grid-template-columns:1fr}
+  .context{grid-template-columns:1fr 1fr}
+  .grid3{grid-template-columns:1fr}
+  .col{border-right:0;border-bottom:1px solid var(--line)}
+  .chat-grid{grid-template-columns:1fr}
+  .chat{border-right:0;border-bottom:1px solid var(--line)}
+  .roi-wrap,.two{grid-template-columns:1fr}
+  .inbox-list{display:flex;overflow-x:auto}
+  .inbox-list .list-item{min-width:220px;border-right:1px solid var(--line)}
+}
+@media (max-width:560px){
+  .totals{grid-template-columns:1fr}
+  .context{grid-template-columns:1fr}
+  .pstep{grid-template-columns:1fr}
+  .nav{margin-left:0;width:100%}
+  .bar-h .r{grid-template-columns:90px 1fr 60px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+.cust-word{display:inline-flex;flex-direction:column;line-height:.95;font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:.02em;color:#2f5d34}
+.cust-word small{font-family:var(--body);font-weight:600;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#5a6774;margin-top:3px}
+.cust-word.big{font-size:38px}.cust-word.big small{font-size:11px}
+.list-item .grade,.tbl .grade{white-space:normal}
+.chip .grade{margin-right:6px}
+@media (max-width:560px){.cust-word{font-size:19px}.cust-word.big{font-size:28px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="PraxisIQ for AC Foods, overview"><span class="logo-plate"><img src="data:image/png;base64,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" alt="PraxisIQ" class="lg-p"><span class="x" aria-hidden="true">×</span><span class="cust-word">AC Foods<small>Seed to first bite</small></span></span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#home" data-nav="home">Overview</a>
+      <a href="#order-agent" data-nav="order-agent">1 · Order Agent</a>
+      <a href="#quality-check" data-nav="quality-check">2 · Lot Quality</a>
+      <a href="#supply-copilot" data-nav="supply-copilot">3 · Supply Copilot</a>
+    </nav>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<footer>
+  <div class="wrap">Prepared by PraxisIQ for AC Foods · Discussion draft, December 2026. Prototypes run on clearly marked sample data; customers, lots, blocks, prices and quality specs in the prototypes are fictional or illustrative and are not AC Foods’ or any retailer’s actual standards. Sumo Citrus, Suntreat and betterful are trademarks of their owners. ROI figures are illustrative and use the editable assumptions on each ROI tab.</div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const PRAXIS_LOGO="data:image/png;base64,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";
+/* ---------- helpers ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const fmt$ = (n, d=0) => '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtK = n => Math.abs(n) >= 1e6 ? '$' + (n/1e6).toFixed(n>=1e7?1:2).replace(/\.?0+$/,'') + 'M' : '$' + Math.round(n/1e3) + 'K';
+const fmtN = n => Number(n).toLocaleString('en-US');
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3800);}
+/* signature detail: crop colour tags, one per AC Foods crop */
+const CROPS = {Citrus:'#f08a24', Blueberry:'#4b5fc1', Grapes:'#7b3f8c', Hazelnut:'#9a6b3f'};
+function crop(s, label){const c=CROPS[s]||'#8a949e';return `<span class="grade"><span class="b" aria-hidden="true"><i style="background:${c}"></i><i style="background:${c};opacity:.55"></i></span>${label||s}</span>`;}
+
+/* ---------- ROI models ---------- */
+const ROI = {
+  ord: {
+    inputs:[
+      {id:'n',label:'Retail orders and program requests per month (in season)',min:100,max:2000,step:50,v:600,f:v=>fmtN(v)},
+      {id:'mm',label:'Minutes per order today (re-keying, availability checks, sizing swaps, confirmations)',min:10,max:120,step:5,v:40,f:v=>v+' min'},
+      {id:'ma',label:'Minutes per order with the agent (review and approve)',min:2,max:30,step:1,v:8,f:v=>v+' min'},
+      {id:'rate',label:'Loaded cost per sales / order-desk hour',min:30,max:120,step:5,v:60,f:v=>fmt$(v)},
+      {id:'sales',label:'Annual packed-fruit sales covered',min:25000000,max:600000000,step:5000000,v:250000000,f:v=>fmtK(v)},
+      {id:'fill',label:'Fill-rate lift from same-hour substitutions (points)',min:0,max:3,step:.25,v:.5,f:v=>v+' pt'},
+      {id:'gm',label:'Gross margin on packed fruit',min:5,max:35,step:1,v:15,f:v=>v+'%'}
+    ],
+    calc:x=>{const cost=x.n*12*(x.mm-x.ma)/60*x.rate;const rev=x.sales*x.fill/100;const gp=rev*x.gm/100;
+      return {headline:cost+gp,headK:'Annual value (order-desk labor + margin on recovered fills)',rows:[['Order-desk hours freed / yr',fmtN(Math.round(x.n*12*(x.mm-x.ma)/60))+' h'],['Labor cost avoided / yr',fmtK(cost)],['Revenue from recovered fills / yr',fmtK(rev)],['Gross margin on recovered fills / yr',fmtK(gp)]],
+      formula:'labor = orders × 12 × (min today − min with agent) ÷ 60 × rate\nrevenue = sales × fill-rate lift · margin = revenue × gross margin'};}
+  },
+  qa: {
+    inputs:[
+      {id:'n',label:'Lots inspected and released per month (packhouses combined)',min:200,max:8000,step:100,v:3000,f:v=>fmtN(v)},
+      {id:'mm',label:'Minutes per lot today (pull grader data, inspection sheet, spec check, release)',min:5,max:40,step:1,v:14,f:v=>v+' min'},
+      {id:'ma',label:'Minutes per lot with the checker (exceptions only)',min:1,max:10,step:1,v:3,f:v=>v+' min'},
+      {id:'rate',label:'Loaded cost per QA hour',min:25,max:90,step:5,v:40,f:v=>fmt$(v)},
+      {id:'rej',label:'Load rejections or quality claims avoided per year',min:0,max:60,step:1,v:15,f:v=>fmtN(v)},
+      {id:'rc',label:'Cost of one rejected load (freight, re-pack, discount, chargeback)',min:5000,max:80000,step:1000,v:18000,f:v=>fmt$(v)}
+    ],
+    calc:x=>{const lab=x.n*12*(x.mm-x.ma)/60*x.rate;const av=x.rej*x.rc;
+      return {headline:lab+av,headK:'Annual value (QA labor + avoided rejections)',rows:[['QA hours freed / yr',fmtN(Math.round(x.n*12*(x.mm-x.ma)/60))+' h'],['QA labor avoided / yr',fmtK(lab)],['Rejections and claims avoided / yr',fmtK(av)],['Trace-back to grower block','Hours → seconds']],
+      formula:'labor = lots × 12 × (min today − min with checker) ÷ 60 × rate\navoided = rejections avoided × cost per rejection'};}
+  },
+  sup: {
+    inputs:[
+      {id:'val',label:'Fruit through cold storage per year (sales value)',min:25000000,max:600000000,step:5000000,v:250000000,f:v=>fmtK(v)},
+      {id:'shr',label:'Shrink and distressed-sale loss today (% of value)',min:1,max:12,step:.5,v:4,f:v=>v+'%'},
+      {id:'red',label:'Share of that loss avoided by selling aging lots earlier',min:5,max:50,step:5,v:15,f:v=>v+'%'},
+      {id:'pr',label:'Price realization lift from earlier size-mix offers (points)',min:0,max:3,step:.25,v:.5,f:v=>v+' pt'},
+      {id:'hrs',label:'Sales, ops and grower-relations hours saved per week',min:0,max:100,step:5,v:30,f:v=>v+' h'},
+      {id:'rate',label:'Loaded cost per hour',min:30,max:120,step:5,v:65,f:v=>fmt$(v)}
+    ],
+    calc:x=>{const shr=x.val*x.shr/100*x.red/100;const lab=x.hrs*52*x.rate;const rev=x.val*x.pr/100;
+      return {headline:shr+lab+rev,headK:'Annual value (shrink + labor + price realization)',rows:[['Shrink avoided / yr',fmtK(shr)],['Labor avoided / yr',fmtK(lab)],['Price realization / yr',fmtK(rev)],['Grower settlement questions','Days → same call']],
+      formula:'shrink = value × shrink % × share avoided\nlabor = hours/wk × 52 × rate · price = value × realization lift'};}
+  }
+};
+function roiDefaults(k){const x={};ROI[k].inputs.forEach(i=>x[i.id]=i.v);return ROI[k].calc(x);}
+
+/* ---------- use case definitions ---------- */
+const UC = [
+  {key:'ord', route:'order-agent', no:'01', title:'Retail Order & Allocation Agent', who:'Sales · order desk · logistics',
+   pain:'Retail and club buyers send orders, program changes and pickup requests by email, PDF and spreadsheet, often for next-day shipment. The desk re-keys every line, checks packed inventory by pack style and size across packhouses and cold storage, and works out size substitutions by phone. In a Sumo Citrus season that runs only a few months, a slow or shorted order is revenue that does not come back.',
+   solution:'A Claude agent reads each order as it lands, maps every line to AC Foods item and pack codes, checks packed inventory and the pack-out forecast, proposes an allocation with size substitutions when a size runs short, prices it against the customer’s program, and drafts the confirmation. A sales rep approves, and the order is written back to the order system.',
+   roiCost:()=>roiDefaults('ord').rows[1][1], roiCostS:'≈3,800 order-desk hours freed',
+   roiRev:()=>roiDefaults('ord').rows[2][1], roiRevS:'+0.5 pt fill rate on $250M sales',
+   ttb:'6–8 weeks', ttbS:'live for the Jan–Apr Sumo season'},
+  {key:'qa', route:'quality-check', no:'02', title:'Lot Quality & Spec Checker', who:'Food safety & QA · packhouse ops · sales',
+   pain:'Every lot carries grader data, inspector sheets and a grower block, and each retail program has its own spec for Brix, defects, decay, size mix and firmness. QA compares them by eye across packhouses in two hemispheres. A lot that misses a premium program’s spec becomes a rejected load, a chargeback, and a bad Sumo or betterful eating experience.',
+   solution:'Claude reads inspection sheets and grader reports, extracts every value with its location, and a rules engine checks each lot against the selected customer program and export protocol. It confirms the trace from pallet to harvest ticket to grower block, flags exceptions with the exact cell, and builds the customer quality pack automatically.',
+   roiCost:()=>roiDefaults('qa').rows[1][1], roiCostS:'≈6,600 QA hours freed',
+   roiRev:()=>roiDefaults('qa').rows[2][1], roiRevS:'15 rejected loads avoided per year',
+   roiRevK:'Claims avoided',
+   ttb:'4–6 weeks', ttbS:'starts with Sumo and blueberry lines'},
+  {key:'sup', route:'supply-copilot', no:'03', title:'Harvest-to-Market Copilot', who:'Sales · supply planning · grower relations · finance',
+   pain:'Harvest estimates, pack-outs, cold storage, open orders and grower pools live in different systems and spreadsheets across California, Oregon and Australia. Answering “how much size 20 Sumo will we have next week?” or “which lots are aging in storage?” takes calls and reports, so surplus sizes get discounted late and grower settlement questions take days.',
+   solution:'A copilot in Teams that answers supply questions in plain English from governed data: forecast pack-out by size against commitments, aging lots in cold storage, and grower block returns to date. It drafts promo offers for surplus sizes, storage transfers and grower statements for a person to approve.',
+   roiCost:()=>roiDefaults('sup').rows[0][1], roiCostS:'15% of shrink on $250M avoided',
+   roiRev:()=>roiDefaults('sup').rows[2][1], roiRevS:'+0.5 pt price realization',
+   ttb:'6–8 weeks', ttbS:'read-only first, no ERP writes'}
+];
+
+/* ---------- views ---------- */
+function homeView(){
+  const O={},Q={},S={};[['ord',O],['qa',Q],['sup',S]].forEach(([k,o])=>ROI[k].inputs.forEach(i=>o[i.id]=i.v));
+  const costSave = O.n*12*(O.mm-O.ma)/60*O.rate + Q.n*12*(Q.mm-Q.ma)/60*Q.rate + Q.rej*Q.rc + S.val*S.shr/100*S.red/100 + S.hrs*52*S.rate;
+  const rev = O.sales*O.fill/100 + S.val*S.pr/100;
+  return `
+  <section class="wrap hero">
+    <div class="hero-logos"><div><div class="lbl">Prepared by</div><img src="${PRAXIS_LOGO}" alt="PraxisIQ"></div><span class="x" aria-hidden="true" style="color:#8a949e;font-size:22px">×</span><div><div class="lbl">Prepared for</div><span class="cust-word big">AC Foods<small>Seed to first bite</small></span></div></div>
+    <div class="eyebrow">AI opportunity brief · prepared for Phillip Dana, AC Foods</div>
+    <h1>Three AI use cases for AC Foods</h1>
+    <p class="lede">Built from AC Foods’ public footprint: a vertically integrated grower, packer and marketer of citrus, blueberries and hazelnuts, with premium brands, automated packhouses in two hemispheres and a counter-seasonal supply program. Each use case below opens a working prototype you can click through, a week-by-week build plan, and an ROI model with editable assumptions.</p>
+    <div class="meta-row">
+      <span class="chip"><b>HQ</b> Central Valley, CA</span>
+      <span class="chip"><b>Farmland</b> 20,000+ acres · California · Oregon · Australia</span>
+      <span class="chip"><b>Crops</b> ${crop('Citrus')} ${crop('Blueberry','Blueberries')} ${crop('Hazelnut','Hazelnuts')}</span>
+      <span class="chip"><b>Brands</b> Sumo Citrus · Suntreat · betterful</span>
+    </div>
+  </section>
+  <section class="wrap">
+    <div class="context" aria-label="What we saw">
+      <div><h4>Vertical integration</h4><p>Nursery and genetics, farms, packing, cold storage and sales under one roof, so data exists at every step.</p></div>
+      <div><h4>Short, branded seasons</h4><p>Sumo Citrus runs Jan–Apr from California and late summer from Australia, now including a Canada program with Oppy.</p></div>
+      <div><h4>Automated packhouses</h4><p>Legacy Packing in Dinuba and Cobram, Victoria, with optical graders that already produce rich lot data.</p></div>
+      <div><h4>Quality is the brand</h4><p>Sumo Citrus and regenerative organic certified betterful blueberries sell on eating experience, so every lot has to meet spec.</p></div>
+    </div>
+    <div class="totals">
+      <div class="tile"><div class="k">Combined cost impact / yr</div><div class="v num">${fmtK(costSave)}</div><div class="s">labor, shrink and avoided rejected loads</div></div>
+      <div class="tile"><div class="k">Revenue upside / yr</div><div class="v num">${fmtK(rev)}</div><div class="s">recovered fills and better price realization</div></div>
+      <div class="tile"><div class="k">Time to first value</div><div class="v">4–8 wks</div><div class="s">each use case ships independently</div></div>
+    </div>
+    <div class="section-h"><h2>Use cases</h2><p>Illustrative ROI at default assumptions. Adjust on each ROI tab.</p></div>
+    <div class="cards">
+      ${UC.map(u=>`
+      <article class="card">
+        <div class="card-top">
+          <div class="idx"><span>${u.no}</span><span>·</span><span>${u.who}</span></div>
+          <h3>${u.title}</h3>
+        </div>
+        <div class="card-body">
+          <div class="blk pain"><h5>Pain point</h5><p>${u.pain}</p></div>
+          <div class="blk sol"><h5>Solution</h5><p>${u.solution}</p></div>
+          <div class="blk"><h5 style="color:var(--muted)">Potential ROI</h5>
+            <div class="roi-grid">
+              <div><div class="k">Cost savings / yr</div><div class="v num">${u.roiCost()}</div><div class="s">${u.roiCostS}</div></div>
+              <div><div class="k">${u.roiRevK||'Revenue / yr'}</div><div class="v num">${u.roiRev()}</div><div class="s">${u.roiRevS}</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-foot">
+          <div class="ttb">Time to build<br><b>${u.ttb}</b> <span style="color:var(--muted)">· ${u.ttbS}</span></div>
+          <a class="btn primary" href="#${u.route}">Open prototype →</a>
+        </div>
+      </article>`).join('')}
+    </div>
+    <p class="note">Sources: ac-foods.com (crops, acreage, vertical integration, brands, team), industry press on Legacy Packing’s Cobram upgrade and the 2026 Oppy Canada program, and AC Foods’ betterful blueberry coverage. Order, quality, storage and finance systems are assumed and will be confirmed in discovery. Volumes, rates and sales values are PraxisIQ assumptions to be replaced with AC Foods figures.</p>
+  </section>`;
+}
+
+function shell(u, intro){
+  return `
+  <section class="wrap page-h">
+    <a class="back" href="#home">← All use cases</a>
+    <div class="eyebrow">Use case ${u.no} · ${u.who}</div>
+    <h1>${u.title}</h1>
+    <p class="lede">${intro}</p>
+  </section>
+  <section class="wrap">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-proto" aria-controls="p-proto" aria-selected="true">Interactive prototype</button>
+      <button class="tab" role="tab" id="t-build" aria-controls="p-build" aria-selected="false">How to build it</button>
+      <button class="tab" role="tab" id="t-roi" aria-controls="p-roi" aria-selected="false">ROI model</button>
+    </div>
+    <div class="panel" id="p-proto" role="tabpanel" aria-labelledby="t-proto"></div>
+    <div class="panel" id="p-build" role="tabpanel" aria-labelledby="t-build" hidden></div>
+    <div class="panel" id="p-roi" role="tabpanel" aria-labelledby="t-roi" hidden></div>
+  </section>`;
+}
+function wireTabs(){
+  $$('.tab').forEach(t=>t.addEventListener('click',()=>{
+    $$('.tab').forEach(x=>x.setAttribute('aria-selected', x===t));
+    $$('.panel').forEach(p=>p.hidden = p.id !== t.getAttribute('aria-controls'));
+  }));
+}
+
+/* ---------- build plans ---------- */
+const PLANS = {
+  ord:{
+    arch:[['Order intake','Buyer email, PDF POs, spreadsheets, EDI 850 where available'],['Claude agent','Extraction + tool use',1],['Tools (MCP)','packed_inventory · packout_forecast · program_price · substitutions'],['Order / ERP system','Read inventory and programs; write sales order'],['Rep approval','Teams card or Outlook add-in']],
+    steps:[
+      {t:'Discovery and order sample',w:[1,1],b:['Collect 300 orders from last season with the confirmations actually sent.','Map item master: commodity, variety, pack style, count/size, label, PLU, GTIN.','Agree pilot scope: Sumo Citrus and navels, 3 reps, retail and club accounts.'],o:'Labeled order set and item map'},
+      {t:'Pack and size normalizer',w:[1,2],b:['Parser for buyer shorthand like “10# Sumo 20s” or “3lb bag 8ct mstr”.','Customer item numbers to AC Foods codes, per buyer.','Unit tests against the labeled set.'],o:'Line-level match ≥ 98%'},
+      {t:'System connections',w:[2,3],b:['Webhook on the shared orders mailbox.','Read-only views of packed inventory by packhouse and cold store, and open orders.','Next-days pack-out forecast from grader and harvest plans; program prices by customer.'],o:'Tool endpoints exposed as MCP servers'},
+      {t:'Agent build',w:[3,4],b:['Claude extracts lines into a strict schema (below).','Allocation rules: oldest lot first, size substitution ladders each buyer accepts, ship-date windows.','Business rules: program price, minimum margin, approval thresholds.'],o:'Draft allocation from a real order'},
+      {t:'Rep approval and write-back',w:[4,5],b:['Teams card shows the draft with shortfall and substitution flags.','Approval creates the sales order and pick ticket and drafts the buyer confirmation.','Full audit log of agent reasoning and edits.'],o:'Human-in-the-loop flow live in test'},
+      {t:'Backtest and pilot',w:[5,6],b:['Replay last season’s orders: extraction accuracy, allocation vs what shipped.','Pilot with 3 reps for the first weeks of the Sumo season.'],o:'Go/no-go scorecard'},
+      {t:'Rollout',w:[7,8],b:['Add blueberries, Australian supply and the Canada program.','Dashboard: order-to-confirm time, fill rate, substitutions accepted.','Runbook and handover to AC Foods IT.'],o:'Production service with owners'}
+    ],
+    code:`// Extraction schema the agent must return
+{
+  "customer": "Pacific Club Stores",
+  "po": "PCS-118204",
+  "ship_date": "2027-01-13",
+  "ship_from": "Dinuba",
+  "lines": [{
+    "commodity": "Sumo Citrus", "pack": "10 lb carton",
+    "size": "20", "label": "Sumo Citrus", "cases": 2400,
+    "accepts_substitute": ["16", "24"],
+    "source_quote": "2,400 cs Sumo 10# 20s"
+  }]
+}`,
+    need:['Read access to packed inventory, open orders and program prices','A shared orders mailbox and app registration','Each key buyer’s accepted substitution rules','2–3 reps and the order-desk lead for 2 hours/week'],
+    metrics:['Order to confirmation: hours → under 15 minutes','Line extraction accuracy ≥ 98%','Fill rate on in-season orders ↑','Shorted lines with no offer → zero']
+  },
+  qa:{
+    arch:[['Lot data','Grader reports, inspector sheets, harvest tickets'],['Claude vision','Value extraction with page coordinates',1],['Spec engine','Versioned specs per program + export protocol'],['Traceability','Pallet ↔ lot ↔ harvest ticket ↔ grower block'],['QA review + quality pack','Exceptions queue, customer quality pack']],
+    steps:[
+      {t:'Collect samples and specs',w:[1,1],b:['300 lots across citrus and blueberries, with their inspection sheets and grader summaries.','AC Foods grade standards, top customer program specs and export protocols.'],o:'Sample set and spec inventory'},
+      {t:'Spec library as code',w:[1,2],b:['Encode limits as versioned YAML: Brix, acid ratio, defects, decay, size mix, firmness, temperature.','Customer programs inherit from the AC Foods standard and tighten it.'],o:'Spec library owned by QA'},
+      {t:'Extraction with evidence',w:[2,3],b:['Claude reads scanned sheets and grader PDFs; every value returns with location and confidence.','Low-confidence fields go to a person. No value is guessed.'],o:'≥ 99% field accuracy on samples'},
+      {t:'Checks and trace',w:[3,4],b:['Comparison runs in code, not in the model, so results are repeatable.','Match pallet tags to lots, harvest tickets and grower blocks; flag any break.'],o:'Pass / flag / fail per lot'},
+      {t:'Review UI and quality pack',w:[4,5],b:['Exceptions queue with the source cell highlighted.','One-click customer quality pack: inspection, grader summary, trace, temperature log.'],o:'QA workflow in Teams'},
+      {t:'Pilot and expand',w:[5,6],b:['Run beside manual release for two weeks, then switch to exceptions-only.','Add Australian packhouse and export protocols.'],o:'Exceptions-first release in production'}
+    ],
+    code:`# specs/programs/pacific-club-premium.yaml  (sample)
+extends: acfoods-standard/sumo-citrus
+applies_to: { customer: "Pacific Club Stores", program: premium }
+overrides:
+  brix_min: 14.5          # tighter than AC Foods standard 13.0 (sample)
+  defects_max_pct: 3.0
+  size_mix: { "16-20": { min_pct: 60 } }
+evidence_required: true    # every value cites page + cell`,
+    need:['A folder or system where inspection sheets and grader reports land','QA lead to own the spec library','Read access to lot, pallet and harvest-ticket records','Program specs for the pilot customers'],
+    metrics:['Minutes per lot release: 14 → 3','Rejected loads per season ↓','Trace from pallet to grower block in seconds','Quality pack sent with every shipment']
+  },
+  sup:{
+    arch:[['Teams copilot','Chat for sales, planning, grower relations'],['Claude','Plans queries, explains results',1],['Semantic layer','Governed views: pack-out, storage, commitments, pools'],['Farm + packhouse + ERP data','Harvest estimates, grader, cold storage, orders, settlements'],['Actions','Promo offer, storage transfer, grower statement']],
+    steps:[
+      {t:'Data model',w:[1,1],b:['Harvest estimates by block, pack-out by size and grade, cold storage lots, open orders, grower pools.','One calendar across California, Oregon and Australia seasons.'],o:'Agreed data dictionary'},
+      {t:'Semantic layer',w:[1,2],b:['Read-only views with one definition of available, committed, aging and pool return.','Row-level security by region and role.'],o:'Governed views on a reporting replica'},
+      {t:'Copilot and tools',w:[2,4],b:['Claude with tools: size_outlook, storage_aging, pool_returns, draft_offer.','Every answer cites the view and timestamp it came from.'],o:'Copilot answering 50 test questions'},
+      {t:'Teams deployment',w:[4,5],b:['Entra ID SSO (assumed); access follows system roles.','Suggested questions per role; weekly size-outlook digest for sales.'],o:'Pilot group live'},
+      {t:'Actions with approval',w:[5,6],b:['Draft promo offers for surplus sizes to the right buyers; a person approves before sending.','Grower block statements drafted for grower relations to review.'],o:'Two approved action flows'},
+      {t:'Measure and extend',w:[7,8],b:['Track storage age at sale, shrink, price realization and adoption.','Extend to blueberries and hazelnuts.'],o:'Monthly value report'}
+    ],
+    code:`-- Governed view the copilot is allowed to query (sample)
+CREATE VIEW copilot.v_size_outlook AS
+SELECT commodity, variety, pack_size,
+       SUM(forecast_cartons)  AS forecast_next_14d,
+       SUM(committed_cartons) AS committed_next_14d,
+       SUM(forecast_cartons) - SUM(committed_cartons) AS open_to_sell
+FROM plan.packout_forecast f
+LEFT JOIN sales.open_commitments c USING (commodity, variety, pack_size, ship_week)
+WHERE ship_date BETWEEN CURRENT_DATE AND CURRENT_DATE + 14
+GROUP BY commodity, variety, pack_size;`,
+    need:['Reporting access to harvest, packhouse, storage and order data','Grower pool and settlement rules','An Entra ID (or equivalent) group for pilot users','One sales lead and one grower-relations lead for weekly feedback'],
+    metrics:['Supply question answered: hours → seconds','Average storage age at sale ↓','Late-season distressed sales ↓','Grower statement questions answered same day']
+  }
+};
+
+function buildView(k){
+  const p=PLANS[k]; const maxW=Math.max(...p.steps.map(s=>s.w[1]));
+  return `
+  <div class="section-h"><h2>Architecture</h2><p>Runs in AC Foods’ own cloud tenant (assumed Microsoft). Read-only first; writes only after a person approves.</p></div>
+  <div class="arch">${p.arch.map((a,i)=>`${i?'<div class="arr" aria-hidden="true">→</div>':''}<div class="n ${a[2]?'ai':''}"><b>${a[0]}</b>${a[1]}</div>`).join('')}</div>
+  <div class="section-h"><h2>Timeline</h2><p>${maxW} weeks end to end</p></div>
+  <div class="gantt">
+    <div class="scale"><div></div><div>${Array.from({length:maxW},(_,i)=>`<span>W${i+1}</span>`).join('')}</div></div>
+    ${p.steps.map(s=>`<div class="gr"><div>${s.t}</div><div class="gt"><div class="gb" style="left:${(s.w[0]-1)/maxW*100}%;width:${(s.w[1]-s.w[0]+1)/maxW*100}%"></div></div></div>`).join('')}
+  </div>
+  <div class="section-h"><h2>Step by step</h2></div>
+  <div class="plan">${p.steps.map((s,i)=>`
+    <div class="pstep"><div class="no">${String(i+1).padStart(2,'0')}</div><div>
+      <h4>${s.t}</h4><div class="wk">Week ${s.w[0]===s.w[1]?s.w[0]:s.w[0]+'–'+s.w[1]}</div>
+      <ul>${s.b.map(b=>`<li>${b}</li>`).join('')}</ul>
+      <div class="out">Deliverable: <b>${s.o}</b></div>
+    </div></div>`).join('')}
+  </div>
+  <div class="box" style="margin-top:16px"><h4>Reference artifact</h4><pre>${p.code.replace(/</g,'&lt;')}</pre></div>
+  <div class="two" style="margin-bottom:30px">
+    <div class="box"><h4>What we need from AC Foods</h4><ul>${p.need.map(n=>`<li>${n}</li>`).join('')}</ul></div>
+    <div class="box"><h4>Success metrics</h4><ul>${p.metrics.map(n=>`<li>${n}</li>`).join('')}</ul></div>
+  </div>`;
+}
+
+function roiView(k){
+  const m=ROI[k];
+  return `<div class="roi-wrap">
+    <div class="box roi-in"><h4>Assumptions</h4>${m.inputs.map(i=>`
+      <div class="f"><label for="ri-${i.id}">${i.label}</label><span class="val num" id="rv-${i.id}">${i.f(i.v)}</span>
+      <input type="range" id="ri-${i.id}" min="${i.min}" max="${i.max}" step="${i.step}" value="${i.v}"></div>`).join('')}
+      <div class="actions"><button class="btn sm" id="roi-reset">Reset to defaults</button></div>
+    </div>
+    <div class="box roi-out"><h4>Result</h4><div class="k" id="ro-k" style="font-size:13px;color:var(--muted)"></div><div class="big num" id="ro-big"></div><div class="rows" id="ro-rows"></div><div class="formula" id="ro-f" style="white-space:pre-line"></div></div>
+  </div>`;
+}
+function wireROI(k){
+  const m=ROI[k];
+  const run=()=>{const x={};m.inputs.forEach(i=>{const v=parseFloat($('#ri-'+i.id).value);x[i.id]=v;$('#rv-'+i.id).textContent=i.f(v);});
+    const r=m.calc(x);$('#ro-k').textContent=r.headK;$('#ro-big').textContent=fmtK(r.headline);
+    $('#ro-rows').innerHTML=r.rows.map(rw=>`<div><span>${rw[0]}</span><b class="num">${rw[1]}</b></div>`).join('');$('#ro-f').textContent=r.formula;};
+  m.inputs.forEach(i=>$('#ri-'+i.id).addEventListener('input',run));
+  $('#roi-reset').addEventListener('click',()=>{m.inputs.forEach(i=>$('#ri-'+i.id).value=i.v);run();});
+  run();
+}
+
+/* ---------- Prototype 1: Order agent ---------- */
+const ORD_LINES=[
+  {item:'Sumo 10 lb · size 20',c:'Citrus',cs:2400,cost:24.60,src:'Dinuba 1,800 + size 16 sub 400 + Jan 12 pack 200',avail:'1,800 cs size 20 packed',flag:true},
+  {item:'Sumo 3 lb bag · 8/mstr',c:'Citrus',cs:1800,cost:21.10,src:'Dinuba cold store',avail:'2,350 cs packed',flag:false},
+  {item:'Cara Cara 4 lb bag · 10/mstr',c:'Citrus',cs:1200,cost:15.40,src:'Lindsay cold store',avail:'1,960 cs packed',flag:false}
+];
+function ordProto(){
+  return `<div class="app">
+    <div class="app-bar"><span class="t">AC Foods Order Desk</span><span class="sub">Concept prototype</span><span class="sample">SAMPLE DATA</span>
+      <div class="right"><span class="pill info"><span class="dot"></span>Connected: Orders mailbox · Packed inventory · Pack-out forecast</span></div></div>
+    <div class="grid3 rfq">
+      <div class="col"><div class="col-h"><span>Order inbox</span><span>3 new</span></div>
+        <div class="inbox-list">
+          <button class="list-item" aria-current="true"><div class="row"><span class="f">Pacific Club Stores</span><span class="pill warn">Ships Jan 13</span></div><div class="s">${crop('Citrus','PO PCS-118204 · 3 lines')}</div><div class="p">5,400 cases · PDF attached</div></button>
+          <button class="list-item" data-other><div class="row"><span class="f">Harvest Lane Markets</span><span class="pill mute">Ad week</span></div><div class="s">${crop('Citrus','Sumo ad, 24 stores')}</div><div class="p">Spreadsheet attached</div></button>
+          <button class="list-item" data-other><div class="row"><span class="f">Northgate Grocers</span><span class="pill mute">Change</span></div><div class="s">${crop('Blueberry','betterful 18 oz, +2 pallets')}</div><div class="p">Email only</div></button>
+        </div>
+      </div>
+      <div class="col pad">
+        <div class="email-h"><span class="subj">PO PCS-118204 – Sumo / Cara Cara, ship Wed Jan 13</span><span class="from">K. Morales, Produce Buyer · Pacific Club Stores · today 6:52 AM</span></div>
+        <div class="email-body">Good morning,
+
+PO attached for Wednesday pickup at Dinuba, our truck.
+
+• 2,400 cs Sumo 10# 20s
+• 1,800 cs Sumo 3# bags 8ct mstr
+• 1,200 cs Cara Cara 4# bags 10ct
+
+Sumo ad breaks the 18th so we need the full 20s. If you’re short on 20s let me know what you can do, 16s are OK.
+
+Thanks,
+Kim</div>
+        <div class="attach"><span class="ic">PDF</span><div><b>PCS-118204.pdf</b><br><span style="color:var(--muted)">1 page · 88 KB</span></div></div>
+        <div class="actions"><button class="btn primary" id="run-ord">Run order agent</button></div>
+      </div>
+      <div class="col"><div class="col-h"><span>Agent workspace</span><span id="ord-status" class="pill mute">Idle</span></div>
+        <div class="pad" id="ord-work"><div class="empty">Select <b>Run order agent</b> to have Claude read the PO, check packed inventory and the pack-out forecast, and draft the allocation.</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+function wireOrd(){
+  $$('[data-other]').forEach(b=>b.addEventListener('click',()=>toast('In the pilot, every order in the inbox is processed the same way. This demo walks through the Pacific Club Stores PO.')));
+  $('#run-ord').addEventListener('click', async e=>{
+    e.target.disabled=true; const w=$('#ord-work'); const st=$('#ord-status'); st.className='pill info'; st.innerHTML='<span class="dot"></span>Working';
+    const steps=[
+      ['Read email and PO PDF','Buyer accepts size 16 as a substitute'],
+      ['Extracted 3 lines','Mapped to AC Foods item and pack codes'],
+      ['Checked packed inventory','Dinuba and Lindsay cold stores, oldest lots first'],
+      ['Checked pack-out forecast','Size 20 from Jan 12 run on Block 12 fruit'],
+      ['Priced against program','Applied Pacific Club winter program prices'],
+      ['Drafted allocation and confirmation','Ready for rep review']
+    ];
+    w.innerHTML=`<ul class="steps" id="ord-steps">${steps.map(s=>`<li class="wait"><span class="st"></span><div>${s[0]}<div class="d">${s[1]}</div></div></li>`).join('')}</ul><div id="ord-out"></div>`;
+    const lis=$$('#ord-steps li');
+    for(let i=0;i<lis.length;i++){lis[i].className='run';await wait(750);lis[i].className='done';lis[i].querySelector('.st').textContent='✓';}
+    st.className='pill good'; st.innerHTML='<span class="dot"></span>Draft ready · 38 s';
+    renderOrder(15);
+  });
+}
+function renderOrder(margin){
+  const lines=ORD_LINES.map(l=>{const sell=l.cost/(1-margin/100);return {...l,sell,ext:sell*l.cs};});
+  const total=lines.reduce((a,l)=>a+l.ext,0), cost=lines.reduce((a,l)=>a+l.cost*l.cs,0);
+  $('#ord-out').innerHTML=`
+    <div class="callout"><b>Size 20 short 600 cs.</b> Dinuba has 1,800 cs of size 20 packed. The agent fills 400 cs with size 16, which the buyer accepts, and 200 cs from the Jan 12 pack-out, so the full 2,400 cs still ships Jan 13 for the ad on the 18th.</div>
+    <div class="tbl-wrap"><table class="tbl num"><thead><tr><th>Item</th><th class="r">Cases</th><th>Source</th><th class="r">$/cs</th><th class="r">Extended</th></tr></thead>
+    <tbody>${lines.map(l=>`<tr><td>${crop(l.c,l.item)}</td><td class="r">${fmtN(l.cs)}</td><td class="src">${l.src}<div style="color:var(--muted);font-size:12px">${l.avail}</div></td><td class="r">${l.sell.toFixed(2)}</td><td class="r">${fmt$(l.ext)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="4">Order total (FOB Dinuba)</td><td class="r">${fmt$(total)}</td></tr></tfoot></table></div>
+    <div class="slider-row"><label for="mg">Target margin</label><input type="range" id="mg" min="5" max="30" step="0.5" value="${margin}"><b class="num">${margin}%</b></div>
+    <div class="quote-tot"><div>Gross margin<b class="num">${fmt$(total-cost)}</b></div><div>Program floor<b>${margin<10?'<span style="color:var(--bad)">Below 10%</span>':'<span style="color:var(--good)">OK</span>'}</b></div><div>Approval<b>${margin<10?'Sales director':'Rep'}</b></div></div>
+    <div class="actions"><button class="btn good" id="ord-approve">Approve and create sales order</button><button class="btn" id="ord-mail">View confirmation</button></div>
+    <div id="ord-mailbox"></div>`;
+  $('#mg').addEventListener('input',e=>renderOrder(parseFloat(e.target.value)));
+  $('#ord-approve').addEventListener('click',()=>{toast('Sales order SO-27-04411 created with pick tickets for Dinuba and Lindsay. Confirmation saved to the rep’s drafts. (Simulated)');$('#ord-status').innerHTML='<span class="dot"></span>Approved · SO-27-04411';});
+  $('#ord-mail').addEventListener('click',()=>{$('#ord-mailbox').innerHTML=`<div class="draft">Hi Kim,
+
+Confirming PO PCS-118204 for pickup Wednesday, Jan 13 at Dinuba, ${fmtN(5400)} cases total.
+
+The 2,400 cs of Sumo 10# ships complete: 2,000 cs of 20s and 400 cs of 16s, as you said 16s work. Sumo 3# bags and Cara Cara 4# bags ship as ordered from Dinuba and Lindsay.
+
+Everything will be on the dock by 6:00 AM. Let me know if the ad quantities change.
+
+Thanks,
+[Rep name]</div>`;});
+}
+
+/* ---------- Prototype 2: Lot quality checker ---------- */
+const LOTS=[
+  {id:'A',title:'Sumo Citrus · Lot D-27-0412',c:'Citrus',sub:'Dinuba · Block 12 · 10 lb carton',ref:'Inspection sheet + grader summary',
+   fields:[
+     {k:'brix',label:'Brix (avg)',val:14.2,unit:'°',fx:1,base:{min:13.0},prem:{min:14.5}},
+     {k:'ratio',label:'Brix : acid ratio',val:13.8,unit:'',fx:1,base:{min:12.0}},
+     {k:'def',label:'Cosmetic defects',val:2.6,unit:'%',fx:1,base:{max:5.0},prem:{max:3.0}},
+     {k:'decay',label:'Decay',val:0.0,unit:'%',fx:1,base:{max:0.5}},
+     {k:'size',label:'Size 16–20 share',val:64,unit:'%',fx:0,base:{min:50},prem:{min:60}},
+     {k:'trace',label:'Pallet → harvest ticket → block',val:'HT-12-0907 · Block 12',type:'trace',ok:true}
+   ]},
+  {id:'B',title:'betterful blueberries · Lot O-26-0981',c:'Blueberry',sub:'Oregon · Block B14 · 18 oz clamshell',ref:'Inspection sheet',
+   fields:[
+     {k:'brix',label:'Brix (avg)',val:12.4,unit:'°',fx:1,base:{min:11.0}},
+     {k:'firm',label:'Firmness',val:184,unit:' g/mm',fx:0,base:{min:160}},
+     {k:'decay',label:'Decay',val:1.6,unit:'%',fx:1,base:{max:1.0}},
+     {k:'soft',label:'Soft / wet fruit',val:2.1,unit:'%',fx:1,base:{max:3.0}},
+     {k:'temp',label:'Pulp temp at release',val:34,unit:'°F',fx:0,base:{max:36}},
+     {k:'trace',label:'Pallet → harvest ticket → block',val:'Ticket shows OR-B41, pallet shows OR-B14',type:'trace',ok:false}
+   ]},
+  {id:'C',title:'Cara Cara navels · Lot L-27-0215',c:'Citrus',sub:'Lindsay · Block 7 · 4 lb bag',ref:'Inspection sheet + grader summary',
+   fields:[
+     {k:'brix',label:'Brix (avg)',val:12.6,unit:'°',fx:1,base:{min:11.5}},
+     {k:'ratio',label:'Brix : acid ratio',val:11.2,unit:'',fx:1,base:{min:10.0}},
+     {k:'def',label:'Cosmetic defects',val:3.4,unit:'%',fx:1,base:{max:6.0}},
+     {k:'decay',label:'Decay',val:0.2,unit:'%',fx:1,base:{max:0.5}},
+     {k:'temp',label:'Pulp temp at release',val:42,unit:'°F',fx:0,base:{max:45}},
+     {k:'trace',label:'Pallet → harvest ticket → block',val:'HT-07-0331 · Block 7',type:'trace',ok:true}
+   ]}
+];
+let qaSel='A', qaSpec='base', qaDone={};
+function evalLot(l){
+  let fail=0,warn=0; const rows=l.fields.map(f=>{
+    if(f.type==='trace'){if(!f.ok)warn++;return {k:f.k,label:f.label,val:f.val,lim:'must match',s:f.ok?'good':'warn',note:f.ok?'':'Harvest ticket and pallet tag disagree on the block (B41 vs B14). Likely a transposition at the receiving dock; confirm before the lot ships so recall trace stays clean.'};}
+    const lim=(qaSpec==='prem'&&f.prem)?f.prem:f.base; const ok=(lim.min==null||f.val>=lim.min)&&(lim.max==null||f.val<=lim.max); if(!ok)fail++;
+    let note='';
+    if(!ok&&f.k==='brix') note='Below the premium program minimum of 14.5°. Passes the AC Foods standard of 13.0°, so a check against the standard alone would release it to this customer.';
+    if(!ok&&f.k==='decay') note='Decay of 1.6% is over the 1.0% limit. Hold for re-inspection, or re-route to a shorter-haul customer after QA sign-off.';
+    return {k:f.k,label:f.label,val:f.val.toFixed(f.fx)+f.unit,lim:(lim.min!=null?'≥ '+lim.min:'≤ '+lim.max)+f.unit,s:ok?'good':'bad',note};
+  });
+  return {rows,fail,warn};
+}
+function qaProto(){
+  return `<div class="app">
+    <div class="app-bar"><span class="t">Lot Quality & Spec Checker</span><span class="sub">Concept prototype</span><span class="sample">SAMPLE DATA</span>
+      <div class="right ctrl"><label for="qa-spec" style="font-size:12.5px;color:var(--muted)">Spec</label>
+        <select id="qa-spec"><option value="base">AC Foods standard grade (sample)</option><option value="prem">Pacific Club premium program (sample)</option></select></div></div>
+    <div class="grid3">
+      <div class="col"><div class="col-h"><span>Lots to release</span><span>today</span></div><div id="qa-list"></div>
+        <div class="pad"><button class="btn primary" id="qa-all" style="width:100%;justify-content:center">Check all 3</button></div></div>
+      <div class="col pad" style="background:var(--surface2)"><div id="qa-doc-wrap"></div></div>
+      <div class="col"><div class="col-h"><span>Extraction and checks</span><span id="qa-st" class="pill mute">Not run</span></div><div class="pad" id="qa-res"></div></div>
+    </div>
+  </div>`;
+}
+function qaListHTML(){
+  return LOTS.map(l=>{const r=qaDone[l.id]?evalLot(l):null;const pill=!r?'<span class="pill mute">Pending</span>':r.fail?'<span class="pill bad">Fail</span>':r.warn?'<span class="pill warn">Review</span>':'<span class="pill good">Pass</span>';
+    return `<button class="list-item" data-lot="${l.id}" aria-current="${l.id===qaSel}"><div class="row"><span class="f">${l.title.split(' · ')[0]}</span>${pill}</div><div class="s">${crop(l.c,l.sub)}</div><div class="p mono">${l.title.split(' · ')[1]}</div></button>`;}).join('');
+}
+function qaDocHTML(l){
+  return `<div class="mtr-doc" id="qa-doc">
+    <div class="hd"><div><b>LOT INSPECTION REPORT</b><br>${l.title}</div><div>Insp. 2027-01-11 06:40<br>Line 3 · Shift A</div></div>
+    <div class="kv"><span>Packhouse</span><span>${l.sub.split(' · ')[0].toUpperCase()}</span><span>Grower block</span><span>${l.sub.split(' · ')[1]}</span><span>Pack</span><span>${l.sub.split(' · ')[2]}</span><span>Source</span><span>${l.ref}</span></div>
+    <table><thead><tr><th colspan="2">QUALITY RESULTS</th></tr><tr><th>Attribute</th><th>Result</th></tr></thead><tbody>
+      ${l.fields.map(f=>`<tr><td style="text-align:left">${f.label}</td><td data-f="${f.k}">${typeof f.val==='number'?f.val.toFixed(f.fx)+f.unit:f.val}</td></tr>`).join('')}
+    </tbody></table>
+    <p style="margin-top:8px;font-size:10.5px">Sample size 100 fruit / 12 clamshells. Grader values averaged across the lot.</p>
+    <div class="stamp">QC<br>INSPECTED</div>
+  </div>`;
+}
+function renderQA(){
+  const l=LOTS.find(x=>x.id===qaSel);
+  $('#qa-list').innerHTML=qaListHTML();
+  $$('#qa-list [data-lot]').forEach(b=>b.addEventListener('click',()=>{qaSel=b.dataset.lot;renderQA();}));
+  $('#qa-doc-wrap').innerHTML=qaDocHTML(l);
+  const res=$('#qa-res'), st=$('#qa-st');
+  if(!qaDone[l.id]){st.className='pill mute';st.textContent='Not run';
+    res.innerHTML=`<div class="empty">Claude will read this lot’s inspection sheet and grader summary, extract every value with its location, and check it against the selected spec.<div class="actions" style="justify-content:center"><button class="btn primary" id="qa-one">Check this lot</button></div></div>`;
+    $('#qa-one').addEventListener('click',()=>runQA([l.id]));return;}
+  const r=evalLot(l);
+  st.className='pill '+(r.fail?'bad':r.warn?'warn':'good'); st.innerHTML='<span class="dot"></span>'+(r.fail?r.fail+' fail':r.warn?'Needs review':'All checks pass');
+  const notes=r.rows.filter(x=>x.note);
+  res.innerHTML=`${notes.map(n=>`<div class="callout ${n.s==='bad'?'err':''}"><b>${n.label}:</b> ${n.note}</div>`).join('')}
+   ${!notes.length&&!r.fail?'<div class="callout ok"><b>Ready to release.</b> All values meet the selected spec and the trace to the grower block is complete.</div>':''}
+   <div class="tbl-wrap"><table class="tbl num"><thead><tr><th>Check</th><th>Extracted</th><th>Limit</th><th>Result</th></tr></thead><tbody>
+   ${r.rows.map(x=>`<tr class="click" data-hl="${x.k}" data-bad="${x.s!=='good'}"><td>${x.label}</td><td class="mono">${x.val}</td><td class="mono">${x.lim}</td><td><span class="pill ${x.s}">${x.s==='good'?'Pass':x.s==='bad'?'Fail':'Check'}</span></td></tr>`).join('')}
+   </tbody></table></div>
+   <p style="font-size:12px;color:var(--muted);margin-top:8px">Select a row to highlight its source on the report. Extraction confidence ≥ 0.98 on all fields.</p>
+   <div class="actions"><button class="btn ${r.fail||r.warn?'':'good'}" id="qa-act">${r.fail?'Place lot on QA hold':r.warn?'Send trace query to receiving':'Release lot'}</button><button class="btn" id="qa-pack">Build customer quality pack</button></div>`;
+  $$('#qa-res tr.click').forEach(tr=>tr.addEventListener('click',()=>{$$('#qa-doc [data-f]').forEach(e=>e.classList.remove('hl','hlbad'));const el=$(`#qa-doc [data-f="${tr.dataset.hl}"]`);if(el){el.classList.add(tr.dataset.bad==='true'?'hlbad':'hl');}}));
+  const firstBad=r.rows.find(x=>x.s!=='good'); if(firstBad){const el=$(`#qa-doc [data-f="${firstBad.k}"]`);el&&el.classList.add('hlbad');}
+  $('#qa-act').addEventListener('click',()=>toast(r.fail?`${l.title} placed on QA hold; allocation team notified to swap lots on affected orders. (Simulated)`:r.warn?`Trace query sent to the receiving dock for ${l.title}. (Simulated)`:`${l.title} released and linked to its pallets. (Simulated)`));
+  $('#qa-pack').addEventListener('click',()=>toast(`Quality pack for ${l.title}: inspection, grader summary, grower-block trace and temperature log. (Simulated)`));
+}
+async function runQA(ids){
+  for(const id of ids){qaSel=id;qaDone[id]=false;renderQA();
+    const doc=$('#qa-doc');const sc=document.createElement('div');sc.className='scan';doc.appendChild(sc);
+    $('#qa-res').innerHTML='<ul class="steps"><li class="run"><span class="st"></span><div>Reading lot paperwork<div class="d">Inspection sheet, grader summary and harvest ticket</div></div></li></ul>';
+    $('#qa-st').className='pill info';$('#qa-st').innerHTML='<span class="dot"></span>Extracting';
+    await wait(1300); qaDone[id]=true; renderQA(); await wait(300);}
+}
+function wireQA(){
+  $('#qa-spec').addEventListener('change',e=>{qaSpec=e.target.value;renderQA();toast(qaSpec==='prem'?'Premium program applied: Sumo Brix minimum raised to 14.5°, defects limited to 3%.':'AC Foods standard grade applied.');});
+  $('#qa-all').addEventListener('click',()=>runQA(['A','B','C']));
+  renderQA();
+}
+
+/* ---------- Prototype 3: Harvest-to-market copilot ---------- */
+const SUP_ANS = {
+  size:{q:'How much Sumo will we have to sell in the next 2 weeks, by size?',
+    a:'Over the next 14 days California Sumo pack-out is forecast at 61,800 cartons (10 lb equivalent). Sizes 16 and 20 are nearly sold. Size 28 has 9,400 cartons not yet committed, the largest open position.',
+    src:'copilot.v_size_outlook · as of 06:00 PT',
+    panel:()=>`<h4>Sumo Citrus · next 14 days</h4><div class="sub">Open to sell by size (forecast minus committed), 10 lb equivalent</div>
+      <div class="bar-h">${[['Size 16',600,''],['Size 20',1100,''],['Size 24',4200,'warn'],['Size 28',9400,'bad'],['Size 32',2700,'warn']].map(r=>`<div class="r"><span>${r[0]}</span><div class="track"><div class="fill ${r[2]}" style="width:${r[1]/9400*100}%"></div></div><span class="num mono">${fmtN(r[1])}</span></div>`).join('')}</div>
+      <div class="tbl-wrap"><table class="tbl num"><thead><tr><th>Size</th><th class="r">Forecast</th><th class="r">Committed</th><th class="r">Open</th></tr></thead><tbody>
+      <tr><td>${crop('Citrus','16')}</td><td class="r">11,200</td><td class="r">10,600</td><td class="r">600</td></tr>
+      <tr><td>${crop('Citrus','20')}</td><td class="r">16,800</td><td class="r">15,700</td><td class="r">1,100</td></tr>
+      <tr><td>${crop('Citrus','24')}</td><td class="r">14,100</td><td class="r">9,900</td><td class="r">4,200</td></tr>
+      <tr><td>${crop('Citrus','28')}</td><td class="r">13,500</td><td class="r">4,100</td><td class="r">9,400</td></tr>
+      <tr><td>${crop('Citrus','32')}</td><td class="r">6,200</td><td class="r">3,500</td><td class="r">2,700</td></tr></tbody></table></div>
+      <div class="actions"><button class="btn sm primary" data-q="offer">Draft an offer for size 28</button></div>`},
+  aging:{q:'Which lots in cold storage are older than 21 days?',
+    a:'Seven lots worth about $412K are older than 21 days. Two Cara Cara lots in Lindsay are the priority: they are past 30 days and nothing open is allocated to them.',
+    src:'copilot.v_storage_aging · as of 06:00 PT',
+    panel:()=>`<h4>Cold storage · older than 21 days</h4><div class="sub">7 lots · about $412K at current FOB</div>
+      <div class="tbl-wrap"><table class="tbl num"><thead><tr><th>Lot</th><th>Store</th><th class="r">Cartons</th><th class="r">Days</th><th class="r">Value</th><th>Allocated</th></tr></thead><tbody>
+      <tr><td>${crop('Citrus','Cara Cara 4# · L-27-0103')}</td><td>Lindsay</td><td class="r">3,100</td><td class="r">34</td><td class="r">$96K</td><td><span class="pill bad">None</span></td></tr>
+      <tr><td>${crop('Citrus','Cara Cara 4# · L-27-0109')}</td><td>Lindsay</td><td class="r">2,450</td><td class="r">31</td><td class="r">$76K</td><td><span class="pill bad">None</span></td></tr>
+      <tr><td>${crop('Citrus','Navel 40 lb · L-27-0098')}</td><td>Lindsay</td><td class="r">2,900</td><td class="r">27</td><td class="r">$81K</td><td><span class="pill warn">Partial</span></td></tr>
+      <tr><td>${crop('Citrus','Sumo 10# s28 · D-27-0121')}</td><td>Dinuba</td><td class="r">2,200</td><td class="r">23</td><td class="r">$71K</td><td><span class="pill warn">Partial</span></td></tr>
+      <tr><td>${crop('Hazelnut','In-shell 50 lb · O-26-0417')}</td><td>Oregon</td><td class="r">1,100</td><td class="r">22</td><td class="r">$88K</td><td><span class="pill good">Yes</span></td></tr></tbody></table></div>
+      <div class="actions"><button class="btn sm primary" data-act="Offer drafted to 3 buyers who took Cara Cara last month, priced at program less 4%. Awaiting your approval. (Simulated)">Draft Cara Cara offer</button><button class="btn sm" data-act="Allocation team asked to pull Cara Cara lots L-27-0103 and -0109 first on open orders. (Simulated)">Move to front of allocation</button></div>`},
+  offer:{q:'Draft an offer for open size 28 Sumo',
+    a:'Here is an offer for 9,400 cartons of size 28 to the five buyers who took small-size Sumo for ads last season. Pricing is at program, with a volume tier. Nothing goes out until you approve it.',
+    src:'v_size_outlook + last season’s orders by buyer',
+    panel:()=>`<h4>Size 28 Sumo offer · draft</h4><div class="sub">Status: <span class="pill warn">Awaiting approval</span></div>
+      <div class="tbl-wrap"><table class="tbl num"><thead><tr><th>Buyer</th><th>Last season</th><th class="r">Offer cs</th></tr></thead><tbody>
+      <tr><td>Harvest Lane Markets</td><td>2 ads, 3# bags</td><td class="r">3,000</td></tr>
+      <tr><td>Northgate Grocers</td><td>Kids’ snack display</td><td class="r">2,400</td></tr>
+      <tr><td>Pacific Club Stores</td><td>3# bag program</td><td class="r">2,000</td></tr>
+      <tr><td>Canada program (via partner)</td><td>New this year</td><td class="r">2,000</td></tr></tbody></table></div>
+      <div class="draft">Subject: Sumo Citrus size 28 for Jan 18–31 ads
+
+Hi [Buyer],
+
+We have strong supply of size 28 Sumo Citrus shipping Jan 18–31 from Dinuba, great for 3 lb bags and kids’ snack displays. Eating quality this month is excellent, averaging over 14° Brix.
+
+We can offer up to [cases] at your program price, with a volume tier above 2,000 cases. Let me know by Thursday and we will hold the fruit for you.
+
+[Rep name]</div>
+      <div class="actions"><button class="btn sm good" data-act="Offer approved and sent to 4 buyers from each rep’s mailbox. (Simulated)">Approve and send</button><button class="btn sm" data-act="Draft returned for edits. (Simulated)">Edit</button></div>`},
+  pool:{q:'What has Block 12 returned to its grower so far this season?',
+    a:'Block 12 has delivered 1,420 bins of Sumo. Packed out at 78% fancy and choice, returns to date are $2,860 per bin before final pool adjustments. That is $310 per bin above the Sumo pool average because more of its fruit packed at sizes 16–20.',
+    src:'copilot.v_pool_returns · through Jan 10 settlement',
+    panel:()=>`<h4>Block 12 · Sumo Citrus · season to date</h4><div class="sub">Grower pool statement preview</div>
+      <div class="quote-tot" style="margin-bottom:12px"><div>Bins delivered<b class="num">1,420</b></div><div>Pack-out<b class="num">78%</b></div><div>Return / bin<b class="num">$2,860</b></div><div>vs pool avg<b class="num" style="color:var(--good)">+$310</b></div></div>
+      <div class="bar-h">${[['Size 16–20',61,''],['Size 24',22,''],['Size 28+',11,'warn'],['Culls',6,'bad']].map(r=>`<div class="r"><span>${r[0]}</span><div class="track"><div class="fill ${r[2]}" style="width:${r[1]/61*100}%"></div></div><span class="num mono">${r[1]}%</span></div>`).join('')}</div>
+      <div class="actions"><button class="btn sm good" data-act="Grower statement for Block 12 drafted for grower relations to review before sending. (Simulated)">Draft grower statement</button></div>`}
+};
+function supProto(){
+  return `<div class="app">
+    <div class="app-bar"><span class="t">Harvest-to-Market Copilot</span><span class="sub">In Microsoft Teams · concept</span><span class="sample">SAMPLE DATA</span>
+      <div class="right"><span class="pill info"><span class="dot"></span>Read-only · governed reporting views</span></div></div>
+    <div class="chat-grid">
+      <div class="chat">
+        <div class="msgs" id="msgs"><div class="msg a">Morning. I can answer pack-out, storage, commitment and grower-pool questions across California, Oregon and Australia, and draft offers, transfers and grower statements for your approval. Try a question below.</div></div>
+        <div class="sugg">${Object.entries(SUP_ANS).map(([k,v])=>`<button data-q="${k}">${v.q}</button>`).join('')}</div>
+        <form class="composer" id="composer"><label for="ask" style="position:absolute;left:-9999px">Ask the copilot</label><input id="ask" placeholder="Ask about sizes, storage, orders or grower pools…" autocomplete="off"><button class="btn primary" type="submit">Ask</button></form>
+      </div>
+      <div class="result"><div class="col-h"><span>Result</span><span id="sup-src" class="mono" style="text-transform:none;letter-spacing:0"></span></div><div class="pad" id="sup-panel"><div class="empty">Answers appear here with tables and actions.</div></div></div>
+    </div>
+  </div>`;
+}
+function wireSup(){
+  const msgs=$('#msgs');
+  const ask=async(key,text)=>{
+    msgs.insertAdjacentHTML('beforeend',`<div class="msg u"></div>`); msgs.lastElementChild.textContent=text;
+    msgs.insertAdjacentHTML('beforeend',`<div class="msg a" id="typing"><span class="typing"><i></i><i></i><i></i></span></div>`); msgs.scrollTop=msgs.scrollHeight;
+    await wait(900); $('#typing').remove();
+    if(!key){msgs.insertAdjacentHTML('beforeend',`<div class="msg a">In the pilot I would answer this from the governed reporting views. This demo has four scripted questions; try one of the suggestions below.</div>`);msgs.scrollTop=msgs.scrollHeight;return;}
+    const A=SUP_ANS[key];
+    msgs.insertAdjacentHTML('beforeend',`<div class="msg a">${A.a}<div class="src">Source: ${A.src}</div></div>`); msgs.scrollTop=msgs.scrollHeight;
+    $('#sup-panel').innerHTML=A.panel(); $('#sup-src').textContent=A.src;
+    $$('#sup-panel [data-act]').forEach(b=>b.addEventListener('click',()=>toast(b.dataset.act)));
+    $$('#sup-panel [data-q]').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.q,SUP_ANS[b.dataset.q].q)));
+  };
+  $$('.sugg [data-q]').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.q,SUP_ANS[b.dataset.q].q)));
+  $('#composer').addEventListener('submit',e=>{e.preventDefault();const v=$('#ask').value.trim();if(!v)return;$('#ask').value='';
+    const t=v.toLowerCase();const key=/grower|pool|block|settle|return/.test(t)?'pool':/offer|promo|sell|surplus/.test(t)?'offer':/storage|aging|age|old|cold/.test(t)?'aging':/size|sumo|forecast|pack|week/.test(t)?'size':null; ask(key,v);});
+  ask('size',SUP_ANS.size.q);
+}
+
+/* ---------- router ---------- */
+const INTRO = {
+  ord:'Walk a real-shaped retail PO from inbox to approved sales order. Select Run order agent, then adjust margin and approve.',
+  qa:'Check three lots before release. Switch the spec to the premium program and watch the Sumo lot flip from pass to fail.',
+  sup:'Ask supply, storage and grower-pool questions in plain English, then act on the answer with one approval.'
+};
+function render(){
+  const h=(location.hash||'#home').slice(1);
+  $$('.nav a').forEach(a=>a.setAttribute('aria-current', a.dataset.nav===h?'page':'false'));
+  const u=UC.find(x=>x.route===h); const v=$('#view');
+  if(!u){v.innerHTML=homeView();window.scrollTo(0,0);return;}
+  v.innerHTML=shell(u,INTRO[u.key]);
+  $('#p-proto').innerHTML={ord:ordProto,qa:qaProto,sup:supProto}[u.key]();
+  $('#p-build').innerHTML=buildView(u.key);
+  $('#p-roi').innerHTML=roiView(u.key);
+  wireTabs(); wireROI(u.key);
+  ({ord:wireOrd,qa:()=>{qaSel='A';qaSpec='base';qaDone={};wireQA();},sup:wireSup})[u.key]();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',render);
+render();
+
+</script>
+</body>
+</html>
